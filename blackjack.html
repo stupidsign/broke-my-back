@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blackjack</title>
+    <style>
+        /* CSS z całkowicie nowym wyglądem */
+        :root {
+            --table-green: #2E5C3A;
+            --dark-bg: #121212;
+            --text-light: #f5f5f5;
+            --gold: #D4AF37;
+            --card-bg: #ffffff;
+            --card-text: #1a1a1a;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #container {
+            background-color: var(--table-green);
+            width: 100%;
+            max-width: 700px;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+            border: 6px solid #1c3b24;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            text-align: center;
+        }
+
+        .section {
+            background-color: rgba(0, 0, 0, 0.25);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: var(--gold);
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .karty-display {
+            background-color: var(--card-bg);
+            color: var(--card-text);
+            padding: 15px;
+            border-radius: 8px;
+            min-height: 28px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+            word-spacing: 5px;
+        }
+
+        .score-display {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .score-display span {
+            color: var(--gold);
+            font-size: 1.4rem;
+            font-weight: bold;
+            padding-left: 8px;
+        }
+
+        #wynik {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #ffffff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        button {
+            background-color: var(--gold);
+            color: #000;
+            border: none;
+            padding: 15px 35px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        button:hover {
+            background-color: #f1c40f;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(212, 175, 55, 0.4);
+        }
+
+        button:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Używaliśmy AI tylko do css i wyglądu na stronie -->
+
+    <div id="container">
+        <div class="section">
+            <h2>Karty Dilera</h2>
+            <div id="rekaDileraDiv" class="karty-display"></div>
+            <div class="score-display">Punkty dilera: <span id="dilerek"></span></div>
+        </div>
+
+        <div id="wynik"></div>
+
+        <div class="section">
+            <h2>Twoje Karty</h2>
+            <div id="rekaGraczaDiv" class="karty-display"></div>
+            <div class="score-display">Twoje punkty: <span id="gambler"></span></div>
+        </div>
+
+        <div class="controls">
+            <button onclick="dobieranieKarty()">Dobierz kartę</button>
+            <button onclick="zakonczenie()">Stop</button>
+        </div>
+    </div>
+
+    <script>
+        // Twój oryginalny kod JavaScript (bez żadnych zmian)
+        let graAktywna = 1;
+        let wynikDilera = 0
+        let wynikGracza = 0
+
+        function losowanieTali(){
+            let kolory = ["trefl", "pik", "karo", "kier"]
+            let wartosci = [2, 3, 4, 5, 6, 7, 8, 9, 10, "J", "Q", "K", "A"]
+            let talia = []
+            for (let wartosc of wartosci){
+                for (let kolor of kolory){
+                    talia.push({ kolor: kolor, wartosc: wartosc });
+                }
+            }
+        return talia
+        }
+        function losowanieKarty(){
+            let karta = Math.floor(Math.random() * mojaTalia.length);
+            return mojaTalia.splice(karta, 1)[0];
+        }
+        function losowanieRekiDilera(){
+            let rekaDilera = []
+            for (i = 0; i < 2; i++){
+
+                rekaDilera.push(losowanieKarty());
+            }
+            return rekaDilera
+        }
+        function losowanieRekiGracza(){
+            let rekaGracza = []
+            for (i = 0; i < 2; i++){
+                rekaGracza.push(losowanieKarty());
+            }
+            return rekaGracza
+        }
+
+        function dobieranieKarty(){
+            if (graAktywna===1){
+                
+                rekaGracza.push(losowanieKarty());
+                let tekstKart = rekaGracza.map(karta => `${karta.kolor} ${karta.wartosc}`).join(", ");
+                document.getElementById("rekaGraczaDiv").innerHTML = tekstKart;
+                liczeniePunktowGracza()
+            }
+            if (liczeniePunktowGracza() > 21){
+            zakonczenie();
+            }
+            
+        }
+         function dobieranieKartyDilera(){
+
+    while (liczeniePunktowDilera() < 17){
+
+        rekaDilera.push(losowanieKarty());
+
+        let tekstKart = rekaDilera
+            .map(karta => `${karta.kolor} ${karta.wartosc}`)
+            .join(", ");
+
+        document.getElementById("rekaDileraDiv").innerHTML = tekstKart;
+    }
+}
+
+    function liczeniePunktowDilera(){
+        sumaPunktowDilera = 0
+        licznikAsow = 0
+             for ( i = 0; i < rekaDilera.length; i++){
+             let wartosc = rekaDilera[i].wartosc
+             if (wartosc === "J" || wartosc === "Q" || wartosc === "K" || wartosc === "A"){
+                 if (wartosc === "A"){
+                     licznikAsow += 1
+                 }
+                 else{
+                    sumaPunktowDilera += 10
+                 }
+             }
+             else{
+                sumaPunktowDilera += rekaDilera[i].wartosc
+             }
+
+        }
+        while (licznikAsow > 0){
+            if (sumaPunktowDilera >= 11){
+                sumaPunktowDilera += licznikAsow
+                licznikAsow = 0
+            }
+            else{
+                sumaPunktowDilera += 11
+                licznikAsow -= 1
+        }
+        }
+        document.getElementById("dilerek").innerHTML = sumaPunktowDilera;
+        return sumaPunktowDilera
+        }
+
+    function liczeniePunktowGracza(){
+        sumaPunktowGracza = 0
+        licznikAsow = 0
+             for ( i = 0; i < rekaGracza.length; i++){
+             let wartosc = rekaGracza[i].wartosc
+             if (wartosc === "J" || wartosc === "Q" || wartosc === "K" || wartosc === "A"){
+                 if (wartosc === "A"){
+                     licznikAsow += 1
+                 }
+                 else{
+                    sumaPunktowGracza += 10
+                 }
+             }
+             else{
+                sumaPunktowGracza += rekaGracza[i].wartosc
+             }
+
+        }
+        while (licznikAsow > 0){
+            if (sumaPunktowGracza >= 11){
+                sumaPunktowGracza += licznikAsow
+                licznikAsow = 0
+            }
+            else{
+                sumaPunktowGracza += 11
+                licznikAsow -= 1
+        }
+        }
+        document.getElementById("gambler").innerHTML = sumaPunktowGracza;
+        return sumaPunktowGracza
+        }
+
+
+        const mojaTalia = losowanieTali();
+        console.log(mojaTalia);
+
+        const rekaDilera = losowanieRekiDilera();
+        console.log(rekaDilera);
+
+        const rekaGracza = losowanieRekiGracza();
+        console.log(rekaGracza);
+
+        const kartyWGrze = [rekaDilera, rekaGracza]
+
+        document.getElementById("gambler").innerHTML = liczeniePunktowGracza();
+
+        let tekstKart = rekaGracza.map(karta => `${karta.kolor} ${karta.wartosc}`).join(", ");
+        document.getElementById("rekaGraczaDiv").innerHTML = tekstKart;
+        let tekstKarty = rekaDilera.map(karta => `${karta.kolor} ${karta.wartosc}`).join(", ");
+
+        document.getElementById("rekaDileraDiv").innerHTML = tekstKarty
+
+liczeniePunktowDilera()
+liczeniePunktowGracza()
+
+function zakonczenie() {
+    graAktywna = 0;
+    dobieranieKartyDilera()
+    let punkty_dilera = liczeniePunktowDilera();
+    let punkty_gracza = liczeniePunktowGracza();
+
+    let wynik = document.getElementById("wynik");
+    if(punkty_dilera===punkty_gracza){
+        wynik.innerHTML = "remis"
+    }
+        else if (punkty_gracza > 21 ){
+            wynik.innerHTML = "za dużo punktów"}
+            
+            else if(punkty_dilera>21){
+                wynik.innerHTML = "wygrałeś"
+        }
+                else if(punkty_dilera>punkty_gracza){
+                    wynik.innerHTML = "przegrałeś"
+        }
+                    else{
+                        wynik.innerHTML = "wygrałeś"
+        }
+   
+}
+function gra(){
+    
+}
+    </script>
+</body>
+</html>
